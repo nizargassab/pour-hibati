@@ -17,7 +17,7 @@
   const heart='<path d="M12 21C8 17.6 2 13 2 7.6 2 2 9 1 12 6.8 15 1 22 2 22 7.6 22 13 16 17.6 12 21Z"/>';
   const star='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0Q13 10.5 22 12Q13 13.5 12 24Q11 13.5 2 12Q11 10.5 12 0Z" fill="#fffbdb" stroke="#ffe0ac" stroke-width=".8"/></svg>';
   const chosen='<svg aria-hidden="true" viewBox="0 0 24 24" fill="#9c1237" stroke="#fff2d5" stroke-width="1.75">'+heart+'</svg>';
-  let seen=new Set(),finaleTimer=0,cachedCard=null,unveiled=false;
+  let seen=new Set(),finaleTimer=0,unveiled=false;
   const flowers=memories.map(([x,y,d,where],i)=>{
     const b=document.createElement('button');b.className='rose';b.type='button';
     b.style.cssText='--x:'+x+'%;--y:'+y+'%;--d:'+d+'%;--delay:'+(-i*.46)+'s';
@@ -119,31 +119,10 @@
     }
     enter.focus({preventScroll:true})
   });
-  async function postcard(){
-    const img=new Image();img.src='jardin-mobile.webp';
-    await Promise.all([img.decode(),document.fonts.load('142px Vibes'),document.fonts.load('italic 500 48px Gar'),document.fonts.load('30px Jost')]);
-    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
-    const g=c.getContext('2d');g.drawImage(img,0,0);g.scale(c.width/910,c.height/1728);
-    g.textAlign='center';g.fillStyle='#ffcfa4';g.font='30px Jost';g.fillText('P O U R   T O I',455,313);
-    g.shadowColor='#f87b92';g.shadowBlur=18;g.fillStyle='#ffe4d3';g.font='162px Vibes';g.fillText('Hibati,',455,492);
-    g.shadowBlur=0;g.font='italic 500 52px Gar';
-    const msg=['ila kan kol mara kanfker fik','katnoud warda,','koun daba 3ndi jnane.'];
-    msg.forEach((m,i)=>g.fillText(m,455,586+62*i,820));
-    g.fillStyle='#f788a0';g.translate(431,740);g.scale(2,2);g.fill(new Path2D('M12 21C8 17.6 2 13 2 7.6 2 2 9 1 12 6.8 15 1 22 2 22 7.6 22 13 16 17.6 12 21Z'));
-    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
-    if(!blob)throw new Error('image');
-    return URL.createObjectURL(blob)
-  }
-  keep.onclick=async()=>{
-    if(keep.disabled)return;
-    keep.disabled=true;result.textContent='Préparation…';
-    try{
-      if(!cachedCard)cachedCard=await postcard();
-      const link=document.createElement('a');link.href=cachedCard;link.download='Jardin-de-Hibati.png';
-      eden.append(link);link.click();link.remove();
-      const preview=document.createElement('a');preview.href=cachedCard;preview.target='_blank';preview.rel='noopener';preview.textContent='Ouvrir la carte en grand';
-      result.replaceChildren(preview)
-    }catch{result.textContent='Réessaie dans un instant.'}
-    finally{keep.disabled=false}
-  };
+  keep.addEventListener('click',()=>{
+    const link=document.createElement('a');
+    link.href=keep.href;link.target='_blank';link.rel='noopener';
+    link.textContent='Ouvrir la carte en grand';
+    result.replaceChildren(link);
+  });
 })();
